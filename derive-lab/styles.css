@@ -574,3 +574,45 @@ body{margin:0;background:#0b0e17}
 .derive .math-entry-render,.derive .answer-render,.derive .fraction-hole{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .derive .fraction-hole.slot-selected{border-style:solid;border-color:var(--purple);background:var(--purple);color:var(--bg)}
 .derive .fraction-hole:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+
+/* Mise en page compacte : somme et produit, sans modifier le quotient. */
+.derive .rule-assembly:not(.compact-quotient){container-type:inline-size}
+.derive .rule-assembly:not(.compact-quotient) .uv-workshop{padding:12px;margin:12px 0}
+.derive .rule-assembly:not(.compact-quotient) .uv-rule{gap:4px;padding-bottom:8px;margin-bottom:8px}
+.derive .rule-assembly:not(.compact-quotient) .uv-row{gap:10px;margin-top:8px}
+.derive .rule-assembly:not(.compact-quotient) .uv-function,
+.derive .rule-assembly:not(.compact-quotient) .uv-derivative{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:5px}
+.derive .rule-assembly:not(.compact-quotient) .uv-function>.math,
+.derive .rule-assembly:not(.compact-quotient) .uv-derivative>.math{font-size:clamp(14px,4.6cqi,23px);white-space:nowrap}
+.derive .rule-assembly:not(.compact-quotient) .assembly-source{min-width:0;min-height:44px;padding:5px 16px 5px 5px;gap:0;font-size:clamp(14px,4.8cqi,23px);white-space:nowrap;scrollbar-width:none}
+.derive .rule-assembly:not(.compact-quotient) .assembly-source::-webkit-scrollbar{display:none}
+.derive .rule-assembly:not(.compact-quotient) .assembly-grip{right:3px;font-size:12px}
+.derive .rule-assembly:not(.compact-quotient) .assembly-help{margin:9px 0 0;line-height:1.55}
+.derive .rule-assembly:not(.compact-quotient) .assembly-equation{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:clamp(2px,1cqi,8px);padding:5px 2px;margin:14px 0;overflow-x:auto;scrollbar-width:none}
+.derive .rule-assembly:not(.compact-quotient) .assembly-equation::-webkit-scrollbar{display:none}
+.derive .rule-assembly:not(.compact-quotient) .assembly-prefix{flex:none;margin:0;font-size:clamp(15px,5.1cqi,28px);white-space:nowrap}
+.derive .rule-assembly:not(.compact-quotient) .assembly-product{flex:none;display:flex;flex-wrap:nowrap;gap:clamp(2px,.7cqi,6px);max-width:none;white-space:nowrap}
+.derive .rule-assembly:not(.compact-quotient) .assembly-term{flex:none;max-width:none;gap:clamp(2px,.7cqi,6px);font-size:clamp(12px,4.3cqi,22px)}
+.derive .rule-assembly:not(.compact-quotient) .assembly-term>.math{flex:none;white-space:nowrap}
+.derive .rule-assembly:not(.compact-quotient) .assembly-slot{flex:none;width:max-content;min-width:clamp(34px,11cqi,66px);min-height:44px;padding:4px clamp(2px,.65cqi,8px);font-size:clamp(12px,4.3cqi,23px);gap:1px;border-radius:8px}
+.derive .rule-assembly:not(.compact-quotient) .assembly-slot>.math{white-space:nowrap;max-width:none;overflow:visible}
+.derive .rule-assembly:not(.compact-quotient) .assembly-drop-hint{font-size:clamp(8px,2.2cqi,10px)}
+.derive .rule-assembly:not(.compact-quotient) .assembly-progress{margin:10px 0}
+
+/* Deux dérivées : les étiquettes restent au-dessus, les signes et champs
+   s'alignent sur la même ligne que f′(x). Pour 3/4 termes, retour seulement
+   entre deux termes complets si la place devient insuffisante. */
+.derive .sum-response{align-items:flex-end;gap:8px 6px;padding:7px 0}
+.derive .sum-response>.math{flex:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;font-size:clamp(18px,5.8cqi,32px);line-height:1.2}
+.derive .sum-response .sum-term{gap:4px;min-width:0}
+.derive .sum-response .sum-field-label{font-size:clamp(15px,4.8cqi,22px);white-space:nowrap;line-height:1.3;text-align:center;align-self:stretch}
+.derive .sum-response .signed-answer{gap:4px;align-items:center;width:100%;min-width:0;max-width:100%}
+.derive .sum-response .sign-switch{flex:none;width:clamp(25px,7.5cqi,34px);min-width:0;height:36px;font-size:clamp(19px,5.5cqi,25px)}
+.derive .sum-response .signed-answer .math-entry{flex:1 1 auto;min-width:42px;width:auto;min-height:44px;padding:3px 5px;margin:0;font-size:clamp(16px,5.5cqi,28px)}
+.derive .sum-response .math-entry-render{min-width:0;padding:2px;scrollbar-width:none}
+.derive .sum-response .math-entry-render::-webkit-scrollbar{display:none}
+.derive .sum-response:has(>.sum-term:nth-child(3):last-child){display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr);align-items:end;gap:5px}
+.derive .sum-response:has(>.sum-term:nth-child(3):last-child) .signed-answer .math-entry{min-width:0}
+.derive .sum-response:has(>.sum-term:nth-child(3):last-child) .sum-term{width:100%;max-width:100%}
+.derive .sum-response:has(>.sum-term:nth-child(3):last-child) .signed-answer{display:flex}
+.derive .sum-response:has(>.sum-term:nth-child(3):last-child) .math-entry{max-width:100%}
