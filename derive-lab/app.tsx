@@ -618,9 +618,9 @@ function DeriveLab() {
               <input className="answer" ref={active?inputRef:undefined} value={value.replace(/\*/g,"×").replace(/-/g,"−")}
                 aria-label={"Dérivée de "+role+" à compléter"} aria-describedby="factor-instruction" disabled={!identified[role]}
                 readOnly inputMode="none" autoComplete="off" spellCheck={false}
-                onFocus={()=>activatePair(role)} onClick={()=>activatePair(role)} onKeyDown={handleAnswerKey}
+                onFocus={()=>activatePair(role)} onClick={()=>activatePair(role)} onSelect={e=>{if(active)setLegacySelection([e.currentTarget.selectionStart||0,e.currentTarget.selectionEnd||0]);}} onKeyDown={handleAnswerKey}
                 onPaste={e=>{e.preventDefault();insert(e.clipboardData.getData("text"));}}/>
-              {value&&<span className="answer-render" aria-hidden="true"><MathText text={value} compact slot={legacyHole}/></span>}
+              {value&&<span className="answer-render" aria-hidden="true"><MathText text={value} compact slot={number=>legacyHole(number,value,active,role)}/></span>}
             </span>}
           </div>
         </div>;
@@ -746,8 +746,10 @@ function DeriveLab() {
     if(/^[0-9a-z()+\-*/^.,×−·]$/i.test(e.key)){e.preventDefault();insert(e.key.toLowerCase());}
   }
 
-  function legacyHole(number:number){
-    return <button className="fraction-hole" type="button" aria-label={"Case de fraction "+(number+1)} onPointerDown={e=>e.preventDefault()} onClick={()=>{let at=-1;for(let i=0;i<=number;i++)at=answer.indexOf("□",at+1);inputRef.current?.focus({preventScroll:true});inputRef.current?.setSelectionRange(at,at+1);}}>□</button>;
+  function legacyHole(number:number,value=answer,active=true,role?:PairRole){
+    const at=Array.from(value.matchAll(/□/g),match=>match.index!)[number];
+    const selected=active&&at!==undefined&&at>=legacySelection[0]&&at<=Math.max(legacySelection[0],legacySelection[1]-1);
+    return <button className={"fraction-hole"+(selected?" slot-selected":"")} type="button" aria-pressed={selected} aria-label={"Case de fraction "+(number+1)} onPointerDown={e=>e.preventDefault()} onClick={()=>{if(at===undefined)return;if(role&&!active)activatePair(role);setLegacySelection([at,at+1]);setTimeout(()=>{inputRef.current?.focus({preventScroll:true});inputRef.current?.setSelectionRange(at,at+1);},0);}}>□</button>;
   }
   function legacyFocus(position=answer.length){const end=answer[position]==="□"?position+1:position;setLegacySelection([position,end]);setTimeout(()=>{inputRef.current?.focus({preventScroll:true});inputRef.current?.setSelectionRange(position,end);},0);}
   function legacyNextHole(){const target=nextEntryTarget([answer],0,...legacySelection);if(target)legacyFocus(target.position);}

@@ -4,7 +4,8 @@ import {insertMath,nextEntryTarget,type ReferenceShortcut} from "./keyboard-mode
 export type EntryHandle={insert:(text:string,expression?:boolean)=>void;replace:(text:string,position?:number)=>void;erase:()=>void;clear:()=>void;next:()=>void;focus:(position?:number)=>void;selection:()=>[number,number];toggleSign:()=>void};
 export const MathEntry=React.forwardRef<EntryHandle,{value:string;label:string;active:boolean;onChange:(value:string)=>void;onActivate:()=>void;onSubmit:()=>void;onNavigate?:()=>boolean;onCursorChange?:(range:[number,number])=>void}>(({value,label,active,onChange,onActivate,onSubmit,onNavigate,onCursorChange},forwarded)=>{
  const input=React.useRef<HTMLInputElement>(null),selection=React.useRef<[number,number]>([value.length,value.length]);
- const remember=(from:number,to:number)=>{if(selection.current[0]!==from||selection.current[1]!==to){selection.current=[from,to];onCursorChange?.([from,to]);}};
+ const [visibleSelection,setVisibleSelection]=React.useState<[number,number]>(selection.current);
+ const remember=(from:number,to:number)=>{if(selection.current[0]!==from||selection.current[1]!==to){selection.current=[from,to];setVisibleSelection([from,to]);onCursorChange?.([from,to]);}};
  const place=(from:number,to=from)=>{remember(from,to);requestAnimationFrame(()=>{input.current?.focus({preventScroll:true});input.current?.setSelectionRange(from,to);});};
  function insert(text:string,expression=false){
   const edit=insertMath(value,...selection.current,text,expression);if(edit.value.length>240)return;
@@ -16,10 +17,12 @@ export const MathEntry=React.forwardRef<EntryHandle,{value:string;label:string;a
   const next=value.startsWith("-(")&&value.endsWith(")")?value.slice(2,-1):value.startsWith("-")?value.slice(1):/[+-]/.test(value.slice(1))?"-("+value+")":"-"+value;
   onChange(next);place(next.length);
  }}));
- const selectSlot=(n:number)=>{let index=-1;for(let i=0;i<=n;i++)index=value.indexOf("□",index+1);onActivate();place(index,index+1);};
+ const slotPosition=(n:number)=>Array.from(value.matchAll(/□/g),match=>match.index!)[n];
+ const selectSlot=(n:number)=>{const index=slotPosition(n);if(index===undefined)return;onActivate();place(index,index+1);};
+ const slotSelected=(n:number)=>{const index=slotPosition(n);return active&&index!==undefined&&index>=visibleSelection[0]&&index<=Math.max(visibleSelection[0],visibleSelection[1]-1);};
  return <span className={"math-entry"+(active?" active":"")+(value?" has-value":"")}>
   <input ref={input} value={value} readOnly inputMode="none" autoComplete="off" spellCheck={false} aria-label={label}
-    onFocus={onActivate} onClick={()=>{onActivate();remember(input.current?.selectionStart??value.length,input.current?.selectionEnd??value.length);}}
+    onFocus={onActivate} onPointerDown={event=>{event.preventDefault();onActivate();place(...selection.current);}} onContextMenu={event=>event.preventDefault()} onClick={()=>{onActivate();remember(input.current?.selectionStart??value.length,input.current?.selectionEnd??value.length);}}
     onSelect={()=>remember(input.current?.selectionStart??value.length,input.current?.selectionEnd??value.length)}
     onPaste={event=>{event.preventDefault();insert(event.clipboardData.getData("text"));}}
     onKeyDown={event=>{
@@ -30,7 +33,7 @@ export const MathEntry=React.forwardRef<EntryHandle,{value:string;label:string;a
       else if(event.key==="Delete"){event.preventDefault();const [from,to]=selection.current;onChange(value.slice(0,from)+value.slice(from===to?to+1:to));place(from);}
       else if(/^[0-9a-z()+\-*/^.,×−·]$/i.test(event.key)){event.preventDefault();insert(event.key);}
     }}/>
-  <span className="math-entry-render"><MathText text={value||" "} compact slot={n=><button type="button" className="fraction-hole" aria-label={label+" : case "+(n+1)} onClick={()=>selectSlot(n)}>□</button>}/></span>
+  <span className="math-entry-render"><MathText text={value||" "} compact slot={n=><button type="button" className={"fraction-hole"+(slotSelected(n)?" slot-selected":"")} aria-pressed={slotSelected(n)} aria-label={label+" : case "+(n+1)} onPointerDown={event=>event.preventDefault()} onClick={()=>selectSlot(n)}>□</button>}/></span>
  </span>;
 });
 
