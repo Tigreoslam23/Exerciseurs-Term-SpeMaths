@@ -43,11 +43,11 @@ function KeyboardIcon({kind}:{kind:"backspace"|"clear"|"next"}){
  </svg>;
 }
 
-export function MathKeyboard({entry,onValidate,canValidate,onSign,enabled=true,onNext,canNext=false,onClear,canClear=true,shortcuts=[],newlyUnlocked=[]}:{
+export function MathKeyboard({entry,onValidate,canValidate,onSign,enabled=true,onNext,canNext=false,onClear,canClear=true,shortcuts=[],newlyUnlocked=[],compact=false}:{
  entry:React.RefObject<EntryHandle>;onValidate:()=>void;canValidate:boolean;onSign:()=>void;enabled?:boolean;
- onNext?:()=>void;canNext?:boolean;onClear?:()=>void;canClear?:boolean;shortcuts?:ReferenceShortcut[];newlyUnlocked?:ReferenceShortcut[];
+ onNext?:()=>void;canNext?:boolean;onClear?:()=>void;canClear?:boolean;shortcuts?:ReferenceShortcut[];newlyUnlocked?:ReferenceShortcut[];compact?:boolean;
 }){
- const [extra,setExtra]=React.useState(false),[bankOpen,setBankOpen]=React.useState(true),[all,setAll]=React.useState(false),[tip,setTip]=React.useState("");
+ const [extra,setExtra]=React.useState(false),[bankOpen,setBankOpen]=React.useState(!compact),[all,setAll]=React.useState(false),[tip,setTip]=React.useState("");
  const hold=React.useRef<ReturnType<typeof setTimeout>|null>(null),held=React.useRef(false);
  React.useEffect(()=>()=>{if(hold.current)clearTimeout(hold.current);},[]);
  const insert=(s:string,expression=false)=>entry.current?.insert(s,expression);
@@ -62,11 +62,11 @@ export function MathKeyboard({entry,onValidate,canValidate,onSign,enabled=true,o
   onClick={()=>{if(held.current){held.current=false;return;}setTip("");run();}}><KeyboardIcon kind={kind}/><span className="action-label">{short}</span><span className="key-tooltip" aria-hidden="true">{label}</span></button>;
  return <section className="keyboard math-keyboard" aria-label="Clavier mathématique">
   <div className="tooltitle">Clavier mathématique</div>
-  <div className="shortcut-bank">
+  {(!compact||shortcuts.length>0)&&<div className="shortcut-bank">
    <button type="button" className="shortcut-bank-toggle" aria-expanded={bankOpen} onClick={()=>setBankOpen(!bankOpen)}><span>Mes raccourcis <small>{shortcuts.length}</small></span><span aria-hidden="true">{bankOpen?"−":"+"}</span></button>
    {newlyUnlocked.length>0&&<p className="shortcut-reward" role="status">Nouveaux raccourcis débloqués : {newlyUnlocked.map(s=>s.label).join(", ")}.</p>}
    {bankOpen&&(shortcuts.length?<><div className="shortcut-keys">{(all?shortcuts:shortcuts.slice(0,6)).map(s=><button className="key reference-key" key={s.id} disabled={!enabled} aria-label={"Insérer le raccourci "+s.label} title={s.label} onPointerDown={e=>e.preventDefault()} onClick={()=>insert(s.expression,true)}><MathText text={s.expression} compact/></button>)}</div>{shortcuts.length>6&&<button className="more-shortcuts" aria-expanded={all} onClick={()=>setAll(!all)}>{all?"Réduire":"Tous mes raccourcis"}</button>}</>:<p className="shortcut-empty">Trois réussites sans erreur ni indice dans une compétence débloquent ses raccourcis.</p>)}
-  </div>
+  </div>}
   <fieldset disabled={!enabled} aria-label="Touches du clavier mathématique">
    <div className="keys">{keys.map(key=><button className="key" key={key} aria-label={key==="fraction"?"Insérer une fraction":key==="power"?"Ajouter un exposant":undefined} onPointerDown={e=>e.preventDefault()} onClick={()=>insert(values[key]||key)}><MathText text={key==="fraction"?"□/□":key==="x²"?"x^2":key==="power"?"a^□":key}/></button>)}</div>
    <div className="keytools keyboard-actions">

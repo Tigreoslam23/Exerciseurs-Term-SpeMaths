@@ -616,3 +616,99 @@ body{margin:0;background:#0b0e17}
 .derive .sum-response:has(>.sum-term:nth-child(3):last-child) .sum-term{width:100%;max-width:100%}
 .derive .sum-response:has(>.sum-term:nth-child(3):last-child) .signed-answer{display:flex}
 .derive .sum-response:has(>.sum-term:nth-child(3):last-child) .math-entry{max-width:100%}
+
+/* Laboratoire libre : le calcul occupe toute la surface disponible. */
+.derive .laboratory-layout{grid-template-columns:minmax(0,1fr);max-width:1450px}
+.derive .laboratory-layout>.sidebar{display:none}
+.derive .laboratory-layout>.main{padding-top:27px}
+.derive .lab{--lab-accent:var(--green);min-width:0}
+.derive .lab-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.derive .lab-topline h1{margin:0 0 4px;font-size:clamp(27px,3vw,38px);letter-spacing:-.04em}
+.derive .lab-topline .subtitle{margin:0;color:var(--muted)}
+.derive .lab-tools{display:flex;gap:9px;flex-wrap:wrap}
+.derive .lab .softbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-height:40px}
+.derive .lab-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}
+.derive .lab-layout.keyboard-closed{grid-template-columns:minmax(0,1fr)}
+.derive .lab-board{min-width:0;overflow:hidden;border-radius:20px;padding:0}
+.derive .lab-function{padding:21px 26px 26px;background-color:var(--panel2);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
+.derive .lab-section-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;font-weight:650}
+.derive .lab-expression{font-size:clamp(27px,3.8vw,42px);display:flex;justify-content:center;align-items:center;min-height:110px;padding:10px 0;overflow-x:auto;text-align:center}
+.derive .lab-edit{padding-top:12px}
+.derive .lab-edit>.primary{margin-top:12px}
+.derive .lab-segment{display:flex;gap:5px;border:1px solid var(--line);border-radius:12px;padding:5px;margin:20px 26px 0;background:var(--bg);width:fit-content;max-width:calc(100% - 52px)}
+.derive .lab-segment button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:650;color:var(--muted);min-height:43px;white-space:nowrap}
+.derive .lab-segment button.selected{background:var(--panel2);color:var(--lab-accent);box-shadow:inset 0 0 0 1px var(--line)}
+.derive .lab-steps,.derive .lab-final{padding:23px 26px}
+.derive .lab-step-heading{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.derive .lab h2{font-size:17px;font-weight:690;margin:0;letter-spacing:-.02em}
+.derive .lab-step-number{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;flex:none}
+.derive .lab-checked{margin-left:auto;color:var(--green);font-size:17px}
+.derive .lab-rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}
+.derive .lab-rules button{min-height:42px;padding:9px 13px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;font-size:13px}
+.derive .lab-rules button.selected{border-color:var(--green);color:var(--green);background:var(--panel2)}
+.derive .lab-rules button:hover{border-color:var(--green)}
+.derive .lab-rule{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:17px 12px;color:var(--green);font-size:23px;overflow-x:auto}
+.derive .lab-components{margin-top:24px}
+.derive .lab-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:13px}
+.derive .lab-part{min-width:0;border:1px solid var(--line);background:var(--panel2);padding:15px;border-radius:14px}
+.derive .lab-part.part-done{border-color:var(--green)}
+.derive .lab-part-expression{font-size:23px;padding:0 0 10px;color:var(--muted);border-bottom:1px solid var(--line);overflow-x:auto}
+.derive .lab-equation{display:flex;align-items:center;gap:8px;font-size:clamp(24px,3vw,32px);padding:12px 0;min-width:0;flex-wrap:wrap}
+.derive .lab-equation>.math{flex-shrink:0}
+.derive .lab-equation .math-entry{flex:1;min-width:120px;max-width:100%;width:auto;min-height:52px;font-size:inherit;background:var(--bg)}
+.derive .lab-equation .math-entry-render{max-width:100%;overflow-x:auto}
+.derive .lab-equation .math-entry.active{border-color:var(--lab-accent);box-shadow:none}
+.derive .lab-part-actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px}
+.derive .lab-subhint{margin-top:9px;padding:8px 10px;background:var(--bg);border-radius:8px;color:var(--muted);font-size:19px;overflow-x:auto}
+.derive .lab-final{border-top:1px solid var(--line);margin-top:20px}
+.derive .lab-final .lab-answer{margin:6px 0 12px}
+.derive .lab-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 26px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.derive .lab-footer .textbtn{margin:0}
+.derive .lab-correction{background:var(--panel2);padding:18px 26px;color:var(--green);font-size:13px}
+.derive .lab-correction>div{font-size:clamp(25px,3vw,36px);padding:9px 0;overflow-x:auto}
+.derive .lab-correction small{color:var(--muted)}
+.derive .lab-neutral{color:var(--muted);border-color:var(--line);background:var(--panel2)}
+@media(max-width:1100px) and (min-width:701px){.derive .lab-layout{grid-template-columns:minmax(0,1fr) 255px;gap:15px}.derive .lab-function,.derive .lab-steps,.derive .lab-final,.derive .lab-footer{padding-left:19px;padding-right:19px}.derive .lab-segment{margin-left:19px;margin-right:19px;max-width:calc(100% - 38px)}.derive .nav button{padding-left:10px;padding-right:10px}}
+@media(max-width:850px) and (min-width:651px){.derive .top{flex-wrap:wrap;padding:10px 18px;gap:8px}.derive .nav{order:3;flex:1 0 100%;justify-content:center}.derive .nav button{flex:1}.derive .header-right{margin-left:auto}}
+@media(max-width:700px){.derive .lab-layout{grid-template-columns:minmax(0,1fr);gap:15px}.derive .lab-topline{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:16px}.derive .lab-function,.derive .lab-steps,.derive .lab-final,.derive .lab-footer,.derive .lab-correction{padding-left:16px;padding-right:16px}.derive .lab-segment{margin-left:16px;margin-right:16px;max-width:calc(100% - 32px);width:auto}.derive .lab-segment button{padding:9px 8px;flex:1;font-size:12px}.derive .lab-expression{min-height:92px}.derive .lab-footer{align-items:flex-start}.derive .lab-topline .subtitle{font-size:13px}.derive .lab .softbtn{min-height:39px;font-size:12px}}
+/* En paysage, garder autant que possible le calcul et les touches côte à côte. */
+.derive .lab-keyboard .math-keyboard .entry-help{display:none}
+.derive .lab-keyboard .tooltitle{margin-bottom:4px}
+.derive .lab-keyboard .math-keyboard .keys{margin-top:7px}
+@media(min-width:701px) and (max-height:820px){
+ .derive .laboratory-layout>.main{padding-top:16px;padding-bottom:18px}
+ .derive .lab-topline{margin-bottom:12px}
+ .derive .lab-topline h1{font-size:29px}
+ .derive .lab-function{padding-top:12px;padding-bottom:12px}
+ .derive .lab-expression{min-height:77px;padding:5px 0;font-size:clamp(28px,3.8vw,39px)}
+ .derive .lab-segment{margin-top:12px;padding:3px}
+ .derive .lab-segment button{min-height:37px;padding-top:7px;padding-bottom:7px}
+ .derive .lab-steps,.derive .lab-final{padding-top:14px;padding-bottom:14px}
+ .derive .lab-final{margin-top:12px}
+ .derive .lab-step-heading{margin-bottom:9px}
+ .derive .lab-rules{gap:6px;margin-bottom:10px}
+ .derive .lab-rules button{min-height:37px;padding:7px 10px}
+ .derive .lab-footer{padding-top:8px;padding-bottom:8px}
+ .derive .lab-keyboard>.keyboard{padding:10px}
+ .derive .lab-keyboard .math-keyboard .keys{gap:4px;margin:6px 0}
+ .derive .lab-keyboard .math-keyboard .key{height:36px;min-height:36px}
+ .derive .lab-keyboard .math-keyboard .keyboard-action{height:34px;min-height:34px}
+ .derive .lab-keyboard .construction-keys{gap:4px;margin:5px 0}
+ .derive .lab-keyboard .keyboard-state{display:none}
+ .derive .lab-keyboard .math-keyboard .validate-key{padding:8px 13px;margin-top:3px;min-height:36px}
+ .derive .lab-keyboard .math-keyboard fieldset>.morekeys{margin:5px 0}
+ .derive .lab-components{margin-top:14px}
+ .derive .lab-answer{padding:4px 0}
+}
+@media(max-width:450px){
+ .derive .laboratory-layout>.main{padding-top:16px}
+ .derive .lab-function{padding-top:13px;padding-bottom:13px}
+ .derive .lab-expression{min-height:72px}
+ .derive .lab-final,.derive .lab-steps{padding-top:15px;padding-bottom:15px}
+ .derive .lab-segment{margin-top:12px}
+ .derive .lab-final{margin-top:12px}
+ .derive .lab-keyboard .math-keyboard .keyboard-state{display:none}
+}
+.derive .lab-part-expression{display:flex;align-items:center;gap:8px}
+.derive .lab-part-expression>.math{min-width:0}
+.derive .lab-part.part-done .lab-equation{padding-bottom:0}

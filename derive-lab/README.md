@@ -40,6 +40,16 @@ Les exposants, les familles des sommes et les degrés des quotients progressent 
 - Bouton info de la compétence sélectionnée : statistiques dépliées dans la colonne gauche, entre deux compétences. Sur écran étroit, ce bouton est près du titre.
 - Un dépôt incorrect conserve l’étape et permet de recommencer. Les cartes peuvent aussi être associées par deux clics ou au clavier.
 
+## Laboratoire libre (version de développement)
+
+- Choisis une expression personnelle ou un nouvel exemple. Le clavier mathématique est commun aux ateliers et peut être replié.
+- **Étape par étape** : reconnais la règle principale, dérive les fonctions intermédiaires et conclus. Un indice indique la règle de chaque sous-calcul.
+- **Calcul direct** : vérifie la dérivée finale sans devoir effectuer les étapes. Passe librement d’un mode à l’autre ; l’expression, les réponses et les étapes validées restent les mêmes pendant ce calcul.
+- Les activités libres ne donnent aucun XP et ne modifient pas les statistiques ou déblocages des ateliers.
+- Les expressions reconnues sont les sommes, produits, quotients, puissances entières usuelles, exponentielles, logarithmes, racines et fonctions trigonométriques. Les puissances générales comme x^x et les domaines trop restreints sont signalés.
+- Le moteur produit une dérivée formelle, puis compare les réponses en plusieurs points du domaine de la fonction et de sa dérivée. Ce contrôle numérique n’est pas une preuve d’équivalence sur tout le domaine.
+- `npm test` comprend aussi les tests du moteur du Laboratoire et du passage guidé/direct dans le DOM.
+
 ## Progression
 
 Trois réussites sans erreur ni indice dans les prérequis ouvrent la suite. La maîtrise demande au moins dix exercices et 80 % de réussites sans aide. Un exercice propre vaut 30 XP, un exercice aidé ou corrigé 10 XP. Les vingt derniers résultats sont conservés.

@@ -3,6 +3,7 @@ import {createRoot} from "react-dom/client";
 import {MathText,compactMath} from "./math-display";
 import {FIRST_SKILLS} from "./curriculum";
 import {LearningWorkshop} from "./learning-workshop";
+import {Laboratory} from "./laboratory";
 import {MathKeyboard,type EntryHandle} from "./math-entry";
 import {earnedShortcuts,insertMath,nextEntryTarget,type ReferenceShortcut} from "./keyboard-model";
 import {RuleAssembly,substitutedRule,type AssemblyPair} from "./rule-assembly";
@@ -778,7 +779,7 @@ function DeriveLab() {
         <span className="brandname">DÉRIVE<small>LAB · LYCÉE</small></span>
       </button>
       <nav className="nav" aria-label="Navigation principale">
-        {[["atelier","L’atelier"],["parcours","Mon parcours"],["memo","Le mémo"]].map(([id,title])=>
+        {[["laboratoire","Laboratoire"],["atelier","L’atelier"],["parcours","Mon parcours"],["memo","Le mémo"]].map(([id,title])=>
           <button key={id} className={view===id?"active":""} onClick={()=>setView(id)}
             aria-current={view===id?"page":undefined}>{title}</button>
         )}
@@ -792,7 +793,7 @@ function DeriveLab() {
       </div>
     </header>
 
-    <div className="layout">
+    <div className={"layout"+(view==="laboratoire"?" laboratory-layout":"")}>
       <aside className="sidebar">
         <div className="sidehead"><span className="overline">Les compétences</span><span className="smallcount">{unlockedCount} / {SKILLS.length}</span></div>
         <div className="switch">
@@ -825,6 +826,7 @@ function DeriveLab() {
 
       <main className="main">
         {installNotice&&<div className="install-notice" role="status"><span>{installNotice}</span><button onClick={()=>setInstallNotice("")} aria-label="Fermer le message d’installation">×</button></div>}
+        {view==="laboratoire"&&<Laboratory shortcuts={shortcuts}/>}
         {view==="atelier"&&<>
           {exploring&&<div className="explore-banner">
             <span>Exploration libre · Cet exercice ne compte pas dans la progression.</span>
