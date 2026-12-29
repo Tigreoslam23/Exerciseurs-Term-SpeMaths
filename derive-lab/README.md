@@ -85,3 +85,7 @@ Les expressions utilisateur ne sont jamais exécutées comme du JavaScript. La c
 `npm run build` produit `app.js`, met à jour les URL de contenu dans `index.html` et renouvelle le cache de `sw.js`. Les fichiers compilés sont conservés dans le dépôt pour GitHub Pages ; `dist/` est une sortie locale de compilation.
 
 Après une première ouverture complète avec Internet, l’application peut fonctionner hors connexion. Sur Android, ouvrir le lien dans Chrome puis utiliser Installer ; sur iPhone/iPad, utiliser Safari → Partager → Sur l’écran d’accueil. La progression reste propre à l’appareil et au navigateur.
+
+## Studio 2
+
+Les ateliers utilisent une navigation à icônes et deux commandes repliables : **Compétences** (tiroir sur les petits écrans) et **Clavier**. Le calcul et les champs saisis restent en place lors du repli. Plein écran lorsque le navigateur le permet. Les règles mathématiques et la progression ne changent pas.

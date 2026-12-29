@@ -405,6 +405,23 @@ function makeTask(id: string, first = false): Exercise {
 }
 
 
+// Consistent, text-labelled controls for both studio modes.
+function StudioIcon({name}:{name:string}){
+  const paths:Record<string,React.ReactNode>={
+    laboratoire:<><path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/><path d="M10 17h.01M14 18h.01"/></>,
+    atelier:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 14h4M7 17h6"/></>,
+    parcours:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a2 2 0 0 1 0-4h6"/></>,
+    memo:<><path d="M12 5c-3-2-6-2-9-1v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v16M6 9h3M6 13h3M15 9h3M15 13h3"/></>,
+    skills:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 9h1M5.5 13h1"/></>,
+    keyboard:<><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></>,
+    refresh:<><path d="M20 7v5h-5M20 12a8 8 0 1 0-2 5"/></>,
+    close:<path d="m6 6 12 12M18 6 6 18"/>,
+    expand:<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>,
+    shrink:<path d="M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5"/>
+  };
+  return <svg className="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
 function DeriveLab() {
   const [progress,setProgress]=React.useState<Progress>(readProgress);
   const [exercise,setExercise]=React.useState<Exercise>(()=>makeTask("basics",true));
@@ -428,6 +445,44 @@ function DeriveLab() {
   const [feedback,setFeedback]=React.useState<{good:boolean;text:string}|null>(null);
   const [view,setView]=React.useState("atelier");
   const [level,setLevel]=React.useState(1);
+  const [wide,setWide]=React.useState(()=>window.innerWidth>900);
+  const [desktopSkills,setDesktopSkills]=React.useState(true);
+  const [drawer,setDrawer]=React.useState(false);
+  const [workshopKeyboard,setWorkshopKeyboard]=React.useState(true);
+  const [fullscreen,setFullscreen]=React.useState(!!document.fullscreenElement);
+  const [fullscreenNotice,setFullscreenNotice]=React.useState("");
+  const skillsToggle=React.useRef<HTMLButtonElement>(null);
+  const skillsPanel=React.useRef<HTMLElement>(null);
+  const drawerOpen=!wide&&drawer&&view==="atelier";
+  const skillsVisible=wide?desktopSkills:drawerOpen;
+  function closeSkills(restore=true){setDrawer(false);if(restore)setTimeout(()=>skillsToggle.current?.focus({preventScroll:true}),0);}
+  React.useEffect(()=>{
+    const resize=()=>{setWide(window.innerWidth>900);if(window.innerWidth>900)setDrawer(false);};
+    const changed=()=>setFullscreen(!!document.fullscreenElement);
+    window.addEventListener("resize",resize);document.addEventListener("fullscreenchange",changed);
+    return ()=>{window.removeEventListener("resize",resize);document.removeEventListener("fullscreenchange",changed);};
+  },[]);
+  React.useEffect(()=>{if(view!=="atelier")setDrawer(false);},[view]);
+  React.useEffect(()=>{
+    if(!drawerOpen)return;
+    const oldOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    skillsPanel.current?.querySelector<HTMLButtonElement>(".drawer-close")?.focus({preventScroll:true});
+    const key=(e:KeyboardEvent)=>{
+      if(e.key==="Escape"){e.preventDefault();closeSkills();return;}
+      if(e.key!=="Tab")return;
+      const all=Array.from(skillsPanel.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")||[]);
+      if(!all.length)return;
+      if(e.shiftKey&&document.activeElement===all[0]){e.preventDefault();all[all.length-1].focus();}
+      else if(!e.shiftKey&&document.activeElement===all[all.length-1]){e.preventDefault();all[0].focus();}
+    };
+    document.addEventListener("keydown",key);
+    return ()=>{document.body.style.overflow=oldOverflow;document.removeEventListener("keydown",key);};
+  },[drawerOpen]);
+  async function toggleFullscreen(){
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setFullscreenNotice("");}
+    catch{setFullscreenNotice("Le plein écran n’est pas disponible dans ce navigateur.");}
+  }
   const [detail,setDetail]=React.useState<Skill|null>(null);
   const [exploring,setExploring]=React.useState(false);
   const [legacySelection,setLegacySelection]=React.useState<[number,number]>([0,0]);
@@ -522,7 +577,7 @@ function DeriveLab() {
   }
 
   function start(id:string,sandbox=false){
-    setExerciseSerial(n=>n+1);setInfoOpen(false);
+    setExerciseSerial(n=>n+1);setInfoOpen(false);setDrawer(false);
     const next=SKILLS.find(s=>s.id===id)!;
     setExercise(makeTask(id));setIndex(0);setDone(false);setAnswer("");setPicked(null);
     setIdentified({k:false,u:false,v:false});setPairActive(null);setPairDrafts({u:"",v:""});setPairValidated({u:false,v:false});cancelFactorDrag();
@@ -541,7 +596,8 @@ function DeriveLab() {
   }
 
   function chooseSkill(s:Skill){
-    if(available(s))start(s.id);else setDetail(s);
+    if(drawerOpen)skillsToggle.current?.focus({preventScroll:true});
+    closeSkills(false);if(available(s))start(s.id);else setDetail(s);
   }
 
   function attempt(value:string,reveal=false){
@@ -781,21 +837,23 @@ function DeriveLab() {
       <nav className="nav" aria-label="Navigation principale">
         {[["laboratoire","Laboratoire"],["atelier","L’atelier"],["parcours","Mon parcours"],["memo","Le mémo"]].map(([id,title])=>
           <button key={id} className={view===id?"active":""} onClick={()=>setView(id)}
-            aria-current={view===id?"page":undefined}>{title}</button>
+            aria-current={view===id?"page":undefined}><StudioIcon name={id}/><span>{title}</span></button>
         )}
       </nav>
       <div className="header-right">
         <button className="text-scale" aria-label={"Taille des explications : "+Math.round(textScale*100)+" %. Augmenter"} onClick={()=>{const next=textScale===1?1.1:textScale===1.1?1.2:1;setTextScale(next);try{localStorage.setItem("derive-lab-text-scale",String(next));}catch{}}} title="Taille des explications : 100 %, 110 %, 120 %">A+ <span>{Math.round(textScale*100)} %</span></button>
         <span className="xp">✧ {progress.xp} XP</span>
         {!installed&&<button className="install-button" onClick={installApp} disabled={installBusy} data-install-ready={!!installPrompt} aria-label="Installer l’application">↓ <span>{installBusy?"Installation…":"Installer"}</span></button>}
+        {document.fullscreenEnabled&&document.documentElement.requestFullscreen&&<button className="iconbutton full-screen" onClick={toggleFullscreen} title={fullscreen?"Quitter le plein écran":"Plein écran"} aria-label={fullscreen?"Quitter le plein écran":"Plein écran"} aria-pressed={fullscreen}><StudioIcon name={fullscreen?"shrink":"expand"}/></button>}
         <button className="iconbutton" onClick={()=>setLight(!light)}
           aria-label={light?"Activer le thème sombre":"Activer le thème clair"}>{light?"☾":"☼"}</button>
       </div>
     </header>
 
-    <div className={"layout"+(view==="laboratoire"?" laboratory-layout":"")}>
-      <aside className="sidebar">
-        <div className="sidehead"><span className="overline">Les compétences</span><span className="smallcount">{unlockedCount} / {SKILLS.length}</span></div>
+    <div className={"layout"+(view==="laboratoire"?" laboratory-layout":"")+(view==="atelier"?" atelier-layout":"")+(view==="atelier"&&!desktopSkills?" sidebar-collapsed":"")+(drawerOpen?" drawer-open":"")}>
+      {drawerOpen&&<button className="drawer-backdrop" onClick={()=>closeSkills()} aria-label="Fermer le panneau des compétences" tabIndex={-1}/>}
+      <aside className="sidebar" id="studio-skills" ref={skillsPanel} role={drawerOpen?"dialog":undefined} aria-modal={drawerOpen||undefined} aria-label="Les compétences">
+        <div className="sidehead"><span className="overline">Les compétences</span><span className="smallcount">{unlockedCount} / {SKILLS.length}</span>{drawerOpen&&<button className="iconbutton drawer-close" onClick={()=>closeSkills()} aria-label="Fermer les compétences"><StudioIcon name="close"/></button>}</div>
         <div className="switch">
           <button className={level===1?"on":""} onClick={()=>setLevel(1)}>Première</button>
           <button className={level===2?"on":""} onClick={()=>setLevel(2)}>Terminale</button>
@@ -825,6 +883,8 @@ function DeriveLab() {
       </aside>
 
       <main className="main">
+        {fullscreenNotice&&<div className="install-notice" role="status"><span>{fullscreenNotice}</span><button onClick={()=>setFullscreenNotice("")} aria-label="Fermer le message">×</button></div>}
+
         {installNotice&&<div className="install-notice" role="status"><span>{installNotice}</span><button onClick={()=>setInstallNotice("")} aria-label="Fermer le message d’installation">×</button></div>}
         {view==="laboratoire"&&<Laboratory shortcuts={shortcuts}/>}
         {view==="atelier"&&<>
@@ -838,11 +898,16 @@ function DeriveLab() {
               <h1>{skill.title}</h1>
               <p className="subtitle">{skill.subtitle.includes("/")?<MathText text={skill.subtitle}/>:skill.subtitle}. Une étape après l’autre.</p>
             </div>
-            <div className="intro-tools"><button className="mobile-info-button softbtn" aria-label="Informations sur cette compétence" aria-expanded={infoOpen} onClick={()=>setInfoOpen(!infoOpen)}>ⓘ</button><button className="softbtn" onClick={()=>start(skill.id,exploring)} title="Changer d’exemple"><span>↻</span> Nouvel exemple</button></div>
+            <div className="intro-tools workshop-tools">
+              <button ref={skillsToggle} className="softbtn studio-tool" aria-controls="studio-skills" aria-expanded={skillsVisible} title={skillsVisible?"Masquer les compétences":"Afficher les compétences"} onClick={()=>{if(wide)setDesktopSkills(!desktopSkills);else if(drawerOpen)closeSkills();else setDrawer(true);}}><StudioIcon name="skills"/>Compétences</button>
+              <button className="softbtn studio-tool" aria-pressed={workshopKeyboard} title={workshopKeyboard?"Masquer le clavier de l’atelier":"Afficher le clavier de l’atelier"} onClick={()=>setWorkshopKeyboard(!workshopKeyboard)}><StudioIcon name="keyboard"/>Clavier</button>
+              <button className="mobile-info-button softbtn" aria-label="Informations sur cette compétence" aria-expanded={infoOpen} onClick={()=>setInfoOpen(!infoOpen)}>ⓘ</button>
+              <button className="softbtn studio-tool" onClick={()=>start(skill.id,exploring)} title="Changer d’exemple"><StudioIcon name="refresh"/>Nouvel exemple</button>
+            </div>
           </div>
           {infoOpen&&<div className="mobile-skill-info">{skillInfo()}</div>}
 
-          <div className={"studio"+(skill.level===2?" legacy-workshop":"")}>
+          <div className={"studio"+(skill.level===2?" legacy-workshop":"")+(!workshopKeyboard?" keyboard-collapsed":"")}>
             {skill.level===1?<LearningWorkshop key={skill.id+exerciseSerial} id={skill.id} round={stat.solved+(practiceCounts[skill.id]||0)} earned={earned} exploring={exploring} unlocks={newUnlocks} onComplete={finishWorkshop} onNext={()=>start(skill.id,exploring)} shortcuts={shortcuts} newlyUnlocked={newReferenceKeys}/>:<><section className={"panel board"+(quotient?" quotient-board":"")+(quotient&&index>0?" quotient-in-progress":"")} aria-label="Zone de dérivation">
               <div className="function-area">
                 <div className="function-meta">
