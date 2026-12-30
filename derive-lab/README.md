@@ -96,3 +96,6 @@ La correction réduit les polynômes à coefficients entiers, les coefficients, 
 
 ### Entraînement autonome
 Choisir Première, Terminale ou les deux, les compétences, puis une série de 5, 10 ou 20 exercices. La règle n'est pas donnée au départ ; indices et correction sont disponibles à la demande. Le bilan distingue réussite immédiate, réussite après aide/essai et correction consultée, et permet de retravailler les compétences difficiles. Sans chrono ni XP, la série reste active tant que la page reste ouverte.
+
+### Défis
+Sprint : 10 dérivées en 5 minutes ; Sans faute : 10 dérivées, arrêt à la première erreur ; Endurance : 15 dérivées, arrêt à la troisième erreur. Choix du niveau, une réponse par question, pas d'indice, corrections simplifiées au bilan. Les passages comptent comme erreurs. Records personnels séparés par défi et niveau, stockés sur l'appareil, sans modifier les XP. Le chronomètre du Sprint continue lors d'un changement d'onglet ; un abandon n'enregistre pas de record.
