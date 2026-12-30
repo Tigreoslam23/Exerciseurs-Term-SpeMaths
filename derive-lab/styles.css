@@ -783,3 +783,83 @@ body{margin:0;background:#0b0e17}
   .derive .learning-board .workshop-header{padding:18px;gap:14px}
   .derive .learning-board .original{margin:10px 0 5px}
 }
+
+/* Laboratory 2.1: touch/keyboard-adjustable workspace, large touch targets. */
+.derive .lab-resize{display:none}
+@media(min-width:701px){
+ .derive .lab-layout:not(.keyboard-closed){grid-template-columns:minmax(0,1fr) 26px clamp(248px,var(--lab-keyboard-ratio,36%),min(50%,calc(100% - 285px)));gap:0;align-items:start}
+ .derive .lab-resize{display:flex;align-items:flex-start;justify-content:center;align-self:stretch;position:relative;min-height:180px;cursor:col-resize;touch-action:none;user-select:none;outline-offset:-2px;border-radius:10px}
+ .derive .lab-resize::before{content:"";position:absolute;top:15px;bottom:15px;width:2px;left:calc(50% - 1px);background:var(--line);border-radius:8px}
+ .derive .lab-resize span{position:sticky;top:90px;display:grid;place-items:center;min-height:64px;width:22px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:18px;margin-top:64px;z-index:1}
+ .derive .lab-resize:hover span,.derive .lab-resize:focus-visible span{color:var(--green);border-color:var(--green)}
+ .derive .lab-keyboard{container-type:inline-size;max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin;--lab-key-size:clamp(42px,min(13cqw,calc((100dvh - 300px)/7)),66px)}
+ .derive .lab-keyboard>.keyboard{padding:clamp(10px,4cqw,17px)}
+ .derive .lab-keyboard .math-keyboard .keys{gap:clamp(5px,1.8cqw,9px);margin:clamp(6px,2cqw,12px) 0}
+ .derive .lab-keyboard .math-keyboard .key,.derive .lab-keyboard .math-keyboard .keys .key{height:var(--lab-key-size);min-height:var(--lab-key-size);font-size:clamp(21px,7cqw,33px)}
+ .derive .lab-keyboard .math-keyboard .keyboard-action{height:var(--lab-key-size);min-height:42px;font-size:clamp(10px,3cqw,14px)}
+ .derive .lab-keyboard .construction-keys{gap:clamp(5px,1.8cqw,9px);margin:8px 0}
+ .derive .lab-keyboard .math-keyboard .validate-key{min-height:max(42px,var(--lab-key-size));font-size:clamp(13px,3.8cqw,17px)}
+ .derive .lab-keyboard .tooltitle{font-size:clamp(13px,3.8cqw,17px)}
+}
+@media(min-width:701px) and (max-height:580px){
+ .derive .lab-keyboard .math-keyboard .key,.derive .lab-keyboard .math-keyboard .keys .key{height:clamp(38px,11cqw,49px);min-height:38px}
+ .derive .lab-keyboard .math-keyboard .keyboard-action{height:38px;min-height:38px}
+ .derive .lab-keyboard .math-keyboard .validate-key{min-height:42px}
+}
+
+/* Training — no guidance until the learner requests it. */
+.derive .training{min-width:0}
+.derive .training h2{font-size:20px;margin:0 0 14px;letter-spacing:-.02em}
+.derive .training h3{margin:0 0 9px;font-size:13px;font-weight:650;color:var(--text)}
+.derive .training-config,.derive .training-summary{padding:24px 28px}
+.derive .training-config-row{display:flex;flex-wrap:wrap;gap:26px;margin:20px 0 24px}
+.derive .training-choice{display:flex;flex-wrap:wrap;gap:6px}
+.derive .training-choice button,.derive .training-skill{border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--muted);padding:11px 15px;min-height:44px}
+.derive .training-choice button.selected,.derive .training-skill.picked{border-color:var(--green);background:var(--panel2);color:var(--text)}
+.derive .training-select-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.derive .training-select-head h3{margin:0}
+.derive .training-select-head h3 span{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+.derive .training-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px}
+.derive .training-skill{display:flex;align-items:center;gap:9px;min-height:48px;cursor:pointer;font-size:13px}
+.derive .training-skill input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+.derive .training-skill small{display:block;color:var(--muted);font-size:10px}
+.derive .training-start{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:24px;flex-wrap:wrap}
+.derive .training-start>span{font-size:12px;color:var(--muted)}
+.derive .training-progress{margin-bottom:13px;display:grid;gap:9px;color:var(--muted);font-size:12px}
+.derive .training-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.derive .training-progress strong{color:var(--text);font-size:14px}
+.derive .training-dots{display:flex;gap:4px}
+.derive .training-dots i{height:5px;border-radius:4px;background:var(--line);flex:1}
+.derive .training-dots i.current{background:var(--purple)}
+.derive .training-dots i.first{background:var(--green)}
+.derive .training-dots i.retry{background:var(--purple)}
+.derive .training-dots i.revealed{background:var(--muted)}
+.derive .training-domain{margin:0;color:var(--muted);text-align:center;font-size:13px;overflow-wrap:anywhere}
+.derive .training-answer{border-top:0;margin:0}
+.derive .training-answer h2{margin-bottom:8px}
+.derive .training-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}
+.derive .training .softbtn{min-height:42px}
+.derive .training-hint{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted)}
+.derive .training-response{overflow-x:auto;min-width:0;max-width:100%}
+.derive .training-correction{border-top:1px solid var(--line)}
+.derive .training-correction .training-result-label{font-size:16px;font-weight:700;padding:0}
+.derive .training-result-label.revealed{color:var(--muted)}
+.derive .training-correction p{color:var(--muted);font-size:12px;margin:7px 0}
+.derive .training-correction .training-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;font-size:20px}
+.derive .training-parts>div{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.derive .training-correction .training-final{font-size:clamp(25px,3vw,36px);padding:15px 0;border-top:1px solid var(--line)}
+.derive .training-correction .primary{display:block;margin:16px 0 0}
+.derive .training-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 24px}
+.derive .training-metrics>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:4px}
+.derive .training-metrics strong{font-size:24px;color:var(--green)}
+.derive .training-metrics span{font-size:12px;color:var(--muted)}
+.derive .training-review-item{display:flex;gap:12px;border-top:1px solid var(--line);padding:14px 0;min-width:0}
+.derive .training-review-item>div{min-width:0;overflow-x:auto;font-size:20px}
+.derive .training-review-item strong{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.derive .training-review-derivative{color:var(--green);margin-top:5px}
+.derive .training-status{display:grid;place-items:center;align-self:start;flex-shrink:0;width:30px;height:30px;border-radius:8px;background:var(--panel2);color:var(--muted)}
+.derive .training-status.first{color:var(--green)}
+.derive .training-status.retry{color:var(--purple)}
+@media(max-width:1150px){.derive .top{flex-wrap:wrap}.derive .nav{order:3;flex:1 0 100%;justify-content:center}.derive .nav button{flex:1}}
+@media(max-width:700px){.derive .training-config,.derive .training-summary{padding:17px}.derive .training-metrics{gap:5px}.derive .training-metrics>div{padding:8px}.derive .training-metrics strong{font-size:20px}.derive .training-metrics span{font-size:10px}.derive .training-config-row{gap:16px}.derive .training .lab-topline{align-items:flex-start}}
+@media(max-width:440px){.derive .nav button{flex-direction:column;gap:2px;font-size:9px;padding:7px 3px}.derive .nav .studio-icon{width:17px;height:17px}.derive .training-select-head{align-items:flex-start}.derive .training-select-head h3 span{display:block;margin:3px 0}}

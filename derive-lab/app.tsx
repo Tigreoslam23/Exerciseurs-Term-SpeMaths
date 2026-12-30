@@ -4,6 +4,7 @@ import {MathText,compactMath} from "./math-display";
 import {FIRST_SKILLS} from "./curriculum";
 import {LearningWorkshop} from "./learning-workshop";
 import {Laboratory} from "./laboratory";
+import {Training} from "./training";
 import {MathKeyboard,type EntryHandle} from "./math-entry";
 import {earnedShortcuts,insertMath,nextEntryTarget,type ReferenceShortcut} from "./keyboard-model";
 import {RuleAssembly,substitutedRule,type AssemblyPair} from "./rule-assembly";
@@ -409,6 +410,7 @@ function makeTask(id: string, first = false): Exercise {
 function StudioIcon({name}:{name:string}){
   const paths:Record<string,React.ReactNode>={
     laboratoire:<><path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/><path d="M10 17h.01M14 18h.01"/></>,
+    training:<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></>,
     atelier:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 14h4M7 17h6"/></>,
     parcours:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a2 2 0 0 1 0-4h6"/></>,
     memo:<><path d="M12 5c-3-2-6-2-9-1v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v16M6 9h3M6 13h3M15 9h3M15 13h3"/></>,
@@ -835,7 +837,7 @@ function DeriveLab() {
         <span className="brandname">DÉRIVE<small>LAB · LYCÉE</small></span>
       </button>
       <nav className="nav" aria-label="Navigation principale">
-        {[["laboratoire","Laboratoire"],["atelier","L’atelier"],["parcours","Mon parcours"],["memo","Le mémo"]].map(([id,title])=>
+        {[["laboratoire","Laboratoire"],["atelier","L’atelier"],["training","Entraînement"],["parcours","Mon parcours"],["memo","Le mémo"]].map(([id,title])=>
           <button key={id} className={view===id?"active":""} onClick={()=>setView(id)}
             aria-current={view===id?"page":undefined}><StudioIcon name={id}/><span>{title}</span></button>
         )}
@@ -850,7 +852,7 @@ function DeriveLab() {
       </div>
     </header>
 
-    <div className={"layout"+(view==="laboratoire"?" laboratory-layout":"")+(view==="atelier"?" atelier-layout":"")+(view==="atelier"&&!desktopSkills?" sidebar-collapsed":"")+(drawerOpen?" drawer-open":"")}>
+    <div className={"layout"+((view==="laboratoire"||view==="training")?" laboratory-layout":"")+(view==="atelier"?" atelier-layout":"")+(view==="atelier"&&!desktopSkills?" sidebar-collapsed":"")+(drawerOpen?" drawer-open":"")}>
       {drawerOpen&&<button className="drawer-backdrop" onClick={()=>closeSkills()} aria-label="Fermer le panneau des compétences" tabIndex={-1}/>}
       <aside className="sidebar" id="studio-skills" ref={skillsPanel} role={drawerOpen?"dialog":undefined} aria-modal={drawerOpen||undefined} aria-label="Les compétences">
         <div className="sidehead"><span className="overline">Les compétences</span><span className="smallcount">{unlockedCount} / {SKILLS.length}</span>{drawerOpen&&<button className="iconbutton drawer-close" onClick={()=>closeSkills()} aria-label="Fermer les compétences"><StudioIcon name="close"/></button>}</div>
@@ -887,6 +889,7 @@ function DeriveLab() {
 
         {installNotice&&<div className="install-notice" role="status"><span>{installNotice}</span><button onClick={()=>setInstallNotice("")} aria-label="Fermer le message d’installation">×</button></div>}
         {view==="laboratoire"&&<Laboratory shortcuts={shortcuts}/>}
+        <div hidden={view!=="training"}><Training skills={SKILLS} shortcuts={shortcuts} legacy={makeTask}/></div>
         {view==="atelier"&&<>
           {exploring&&<div className="explore-banner">
             <span>Exploration libre · Cet exercice ne compte pas dans la progression.</span>

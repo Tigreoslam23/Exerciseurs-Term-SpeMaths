@@ -7,6 +7,12 @@ import {guideLab,labText,prepareLab,RULES,verifyLab,type RuleId,type Verificatio
 type Field="source"|"final"|number;
 type Message={kind:"good"|"bad"|"neutral";text:string};
 const DEFAULT="(3x^2+1)*e^(2x)";
+const DEFAULT_KEYBOARD_RATIO=36,MIN_KEYBOARD_RATIO=26,MAX_KEYBOARD_RATIO=50;
+const KEYBOARD_SIZE_KEY="derive-lab-keyboard-ratio";
+const clampRatio=(width:number)=>Math.max(MIN_KEYBOARD_RATIO,Math.min(MAX_KEYBOARD_RATIO,width));
+function readKeyboardRatio(){
+ try{const size=Number(localStorage.getItem(KEYBOARD_SIZE_KEY));return Number.isFinite(size)&&size>0?clampRatio(size):DEFAULT_KEYBOARD_RATIO;}catch{return DEFAULT_KEYBOARD_RATIO;}
+}
 function randomExample(previous:string){
  const roll=()=>2+Math.floor(Math.random()*5),a=roll(),b=roll(),c=roll();
  const expressions=[`${a}x^${b}-${c}x+1`,`(${a}x+1)(x^2-${b})`,`(x^${a}+1)/(x+${b})`,`sqrt(${a}x^2+${b})`,`e^(${a}x-${b})`,`ln(${a}x+${b})`,`(x^${a}+${b})*e^(${c}x)`,`sin(${a}x+1)`];
@@ -26,6 +32,10 @@ function LabIcon({kind}:{kind:"guide"|"direct"|"keyboard"|"edit"|"next"}){
 export function Laboratory({shortcuts}:{shortcuts:ReferenceShortcut[]}){
  const [model,setModel]=React.useState(()=>prepareLab(DEFAULT)),[source,setSource]=React.useState(DEFAULT);
  const [mode,setMode]=React.useState<"guided"|"direct">("guided"),[editing,setEditing]=React.useState(false),[keyboard,setKeyboard]=React.useState(true);
+ const [keyboardRatio,setKeyboardRatio]=React.useState(readKeyboardRatio);
+ const resizeLayout=React.useRef<HTMLDivElement>(null);
+ const resizeStart=React.useRef<{x:number;ratio:number;width:number}|null>(null);
+ const updateKeyboardRatio=(ratio:number)=>{const size=clampRatio(ratio);setKeyboardRatio(size);try{localStorage.setItem(KEYBOARD_SIZE_KEY,String(size));}catch{}};
  const [active,setActive]=React.useState<Field>("final"),[cursor,setCursor]=React.useState<[number,number]>([0,0]);
  const [selectedRule,setSelectedRule]=React.useState<RuleId|null>(null),[ruleAccepted,setRuleAccepted]=React.useState(false),[ruleError,setRuleError]=React.useState("");
  const [parts,setParts]=React.useState<string[]>([]),[validated,setValidated]=React.useState<boolean[]>([]),[partMessages,setPartMessages]=React.useState<Record<number,Message>>({});
@@ -98,7 +108,7 @@ export function Laboratory({shortcuts}:{shortcuts:ReferenceShortcut[]}){
     <button className="softbtn" type="button" aria-expanded={keyboard} onClick={()=>setKeyboard(v=>!v)}><LabIcon kind="keyboard"/> Clavier</button>
    </div>
   </div>
-  <div className={"lab-layout"+(keyboard?"":" keyboard-closed")}>
+  <div ref={resizeLayout} className={"lab-layout"+(keyboard?"":" keyboard-closed")} style={{"--lab-keyboard-ratio":keyboardRatio+"%"} as React.CSSProperties}>
    <div className="panel lab-board">
     <div className="lab-function">
      <div className="lab-section-label"><span>Fonction à dériver</span><button className="softbtn" onClick={()=>{if(editing){setSource(labText(model.expression));setEditing(false);setSourceError("");if(showFinal||mode==="direct"||allParts)focus("final");else setActive("final");}else{setEditing(true);focus("source");}}} type="button"><LabIcon kind="edit"/>{editing?"Annuler":"Modifier f(x)"}</button></div>
@@ -136,8 +146,15 @@ export function Laboratory({shortcuts}:{shortcuts:ReferenceShortcut[]}){
      <button className="primary" disabled={!answer.trim()||answer.includes("□")} onClick={()=>{setActive("final");setMessage(feedbackFor(verifyLab(model.expression,model.derivative,answer)));}}>Vérifier la dérivée <span>→</span></button>
     </div>}
     {!editing&&<div className="lab-footer"><button className="textbtn" aria-expanded={correction} onClick={()=>setCorrection(v=>!v)}>{correction?"Masquer la correction":"Voir la correction"}</button><span>Exploration libre · Sans XP</span></div>}
-    {!editing&&correction&&<div className="lab-correction" role="status"><span>Une dérivée possible</span><div><MathText text={"f'(x) = "+labText(model.derivative)} compact/></div><small>La vérification de l’équivalence est numérique ; elle ne remplace pas une preuve symbolique.</small></div>}
+    {!editing&&correction&&<div className="lab-correction" role="status"><span>{labText(model.simplifiedDerivative)!==labText(model.derivative)?"Forme simplifiée":"Dérivée"}</span><div><MathText text={"f'(x) = "+labText(model.simplifiedDerivative)} compact/></div><small>La vérification de l’équivalence est numérique ; elle ne remplace pas une preuve symbolique.</small></div>}
    </div>
+   {keyboard&&<div className="lab-resize" role="separator" aria-label="Redimensionner le clavier" aria-orientation="vertical" aria-valuemin={MIN_KEYBOARD_RATIO} aria-valuemax={MAX_KEYBOARD_RATIO} aria-valuenow={Math.round(keyboardRatio)} aria-valuetext={Math.round(keyboardRatio)+" % du plan de travail"} tabIndex={0} title="Glisse à gauche pour agrandir le clavier. Double-clic pour réinitialiser."
+    onPointerDown={event=>{const width=resizeLayout.current?.getBoundingClientRect().width||0;if(!width)return;event.preventDefault();resizeStart.current={x:event.clientX,ratio:keyboardRatio,width};event.currentTarget.setPointerCapture?.(event.pointerId);}}
+    onPointerMove={event=>{const drag=resizeStart.current;if(drag)updateKeyboardRatio(drag.ratio+(drag.x-event.clientX)*100/drag.width);}}
+    onPointerUp={()=>{resizeStart.current=null;}} onPointerCancel={()=>{resizeStart.current=null;}} onLostPointerCapture={()=>{resizeStart.current=null;}}
+    onDoubleClick={()=>updateKeyboardRatio(DEFAULT_KEYBOARD_RATIO)} onKeyDown={event=>{const delta=event.key==="ArrowLeft"?4:event.key==="ArrowRight"?-4:0;if(delta){event.preventDefault();updateKeyboardRatio(keyboardRatio+delta);}else if(event.key==="Home"||event.key==="End"||event.key==="Enter"){event.preventDefault();updateKeyboardRatio(event.key==="Home"?MIN_KEYBOARD_RATIO:event.key==="End"?MAX_KEYBOARD_RATIO:DEFAULT_KEYBOARD_RATIO);}}}>
+     <span aria-hidden="true">↔</span>
+    </div>}
    {keyboard&&<aside className="keyboard-dock lab-keyboard"><MathKeyboard entry={activeEntry} enabled={fieldEnabled} onValidate={submit} canValidate={fieldEnabled&&!!activeValue.trim()&&!activeValue.includes("□")} onSign={()=>activeEntry.current?.toggleSign()} canClear={!!activeValue} canNext={!!next} onNext={()=>next&&activeEntry.current?.focus(next.position)} shortcuts={shortcuts} compact/></aside>}
   </div>
  </div>;

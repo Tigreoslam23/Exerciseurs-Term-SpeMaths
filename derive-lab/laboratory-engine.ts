@@ -124,15 +124,16 @@ export function labText(e:Expr):string{
   case "number":return numberText(e.value);
   case "constant":return e.name==="pi"?"π":"e";
   case "x":return "x";
-  case "negative":return "-"+par(e.arg,3);
+  case "negative":return "-"+par(e.arg,2);
   case "call":return e.name==="exp"?"e^("+labText(e.arg)+")":e.name+"("+labText(e.arg)+")";
   case "binary":{
    const a=e.left,b=e.right;
    if(e.op==="/")return "("+labText(a)+")/("+labText(b)+")";
    if(e.op==="^")return par(a,5)+"^("+labText(b)+")";
    // Un facteur fractionnaire est parenthésé pour éviter toute ambiguïté.
-   const factor=(n:Expr)=>n.kind==="binary"&&n.op==="/"?"("+labText(n)+")":par(n,3);
+   const factor=(n:Expr)=>n.kind==="binary"&&n.op==="/"?"("+labText(n)+")":par(n,2);
    if(e.op==="*")return factor(a)+"*"+factor(b);
+   if(b.kind==="negative")return par(a,1)+(e.op==="+"?"-":"+")+par(b.arg,e.op==="+"?2:1);
    return par(a,1)+e.op+par(b,e.op==="-"?2:1);
   }
  }
@@ -171,6 +172,140 @@ export function derivativeLab(e:Expr):Expr {
  }
  return number(0);
 }
+/** Normalisation d'affichage : calcul exact des polynômes à coefficients
+ * entiers, réduction des coefficients et mise en facteur commune. On garde
+ * les puissances composées et les dénominateurs factorisés, ainsi que l'AST
+ * original pour la vérification (pas de changement de domaine). */
+type Poly=Map<number,number>;
+const polyLimit=80;
+function polyMerge(a:Poly,b:Poly,sign=1):Poly|null {
+ const r=new Map(a);
+ for(const [k,v] of b){
+  const n=(r.get(k)||0)+sign*v;if(!Number.isSafeInteger(n)||Math.abs(n)>1e12)return null;
+  if(n)r.set(k,n);else r.delete(k);
+ }
+ return r.size<=polyLimit?r:null;
+}
+function polyProduct(a:Poly,b:Poly):Poly|null {
+ const r:Poly=new Map();
+ if(a.size*b.size>2000)return null;
+ for(const [i,u] of a)for(const [j,v] of b){
+  const k=i+j,n=(r.get(k)||0)+u*v;
+  if(k>200||!Number.isSafeInteger(u*v)||!Number.isSafeInteger(n)||Math.abs(n)>1e12)return null;
+  if(n)r.set(k,n);else r.delete(k);
+ }
+ return r.size<=polyLimit?r:null;
+}
+function polynomial(e:Expr):Poly|null{
+ if(e.kind==="number")return Number.isSafeInteger(e.value)&&Math.abs(e.value)<=1e12?new Map(e.value?[[0,e.value]]:[]):null;
+ if(e.kind==="x")return new Map([[1,1]]);
+ if(e.kind==="negative"){const a=polynomial(e.arg);return a&&polyMerge(new Map(),a,-1);}
+ if(e.kind!=="binary")return null;
+ const a=polynomial(e.left),b=polynomial(e.right);if(!a||!b)return null;
+ if(e.op==="+")return polyMerge(a,b);
+ if(e.op==="-")return polyMerge(a,b,-1);
+ if(e.op==="*")return polyProduct(a,b);
+ if(e.op==="/"&&b.size===1&&b.has(0)){
+  const d=b.get(0)!;if([...a.values()].every(v=>v%d===0))return new Map([...a].map(([k,v])=>[k,v/d]));
+ }
+ // Keep (ax+b)^n and other composite powers factored.
+ if(e.op==="^"&&e.left.kind==="x"&&e.right.kind==="number"&&Number.isInteger(e.right.value)&&e.right.value>=0&&e.right.value<=200)return new Map([[e.right.value,1]]);
+ if(e.op==="^"&&a.size===1&&a.has(0)&&b.size<=1){
+  const n=a.get(0)!**(b.get(0)||0);
+  if(Number.isSafeInteger(n)&&Math.abs(n)<=1e12)return new Map(n?[[0,n]]:[]);
+ }
+ return null;
+}
+function polyExpression(p:Poly):Expr{
+ let result:Expr=number(0);
+ for(const [degree,coefficient] of [...p].sort((a,b)=>b[0]-a[0])){
+  const factor=degree===0?number(1):pow(x,number(degree));
+  const term=mul(number(Math.abs(coefficient)),factor);
+  result=coefficient<0?sub(result,term):add(result,term);
+ }
+ return result;
+}
+const productOf=(factors:Expr[])=>factors.reduce(mul,number(1));
+function coalesce(factors:Expr[]):Expr[]{
+ const counts=new Map<string,{expr:Expr;n:number}>();
+ for(const expr of factors){const key=labText(expr),value=counts.get(key);if(value)value.n++;else counts.set(key,{expr,n:1});}
+ return [...counts.values()].map(({expr,n})=>n===1?expr:pow(expr,number(n)));
+}
+function gcd(a:number,b:number){a=Math.abs(a);b=Math.abs(b);while(b){const r=a%b;a=b;b=r;}return a||1;}
+// Extract scalar factors from products and quotients. Only numeric nonzero
+// factors are cancelled; no variable or domain restriction is cancelled.
+function normalizeProduct(e:Expr):Expr{
+ const numerator:Expr[]=[],denominator:Expr[]=[];let sign=1;
+ let n=1,d=1,overflow=false;
+ function put(a:Expr,below=false){
+  if(a.kind==="negative"){sign=-sign;put(a.arg,below);return;}
+  if(a.kind==="binary"&&(a.op==="*"||a.op==="/")){
+   put(a.left,below);put(a.right,a.op==="/"? !below:below);return;
+  }
+  if(a.kind==="binary"&&a.op==="^"&&a.right.kind==="number"&&a.right.value<0&&Number.isInteger(a.right.value)){
+   put(pow(a.left,number(-a.right.value)),!below);return;
+  }
+  if(a.kind==="number"&&Number.isSafeInteger(a.value)&&a.value!==0){
+   if(a.value<0)sign=-sign;
+   if(below)d*=Math.abs(a.value);else n*=Math.abs(a.value);
+   if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)||n>1e12||d>1e12)overflow=true;
+   return;
+  }
+  (below?denominator:numerator).push(a);
+ }
+ put(e);if(overflow)return e;
+ const g=gcd(n,d);n/=g;d/=g;
+ // Combine polynomial factors, including the scalar, on the numerator.
+ let p:Poly=new Map([[0,n]]);const other:Expr[]=[];
+ for(const a of numerator){const q=polynomial(a),next=q&&polyProduct(p,q);if(next)p=next;else other.push(a);}
+ let top=productOf([polyExpression(p),...coalesce(other)]);
+ if(d!==1)denominator.unshift(number(d));
+ // Put simple powers of x ahead of roots and other factors, without
+ // expanding the denominator's composed powers.
+ const bottom=productOf(coalesce(denominator).sort((a,b)=>Number(!!polynomial(b))-Number(!!polynomial(a))));
+ if(!isNum(bottom,1))top=div(top,bottom);
+ return sign<0?negative(top):top;
+}
+function sumTerms(e:Expr,sign=1):{expr:Expr;sign:number}[]{
+ if(e.kind==="negative")return sumTerms(e.arg,-sign);
+ if(e.kind==="binary"&&(e.op==="+"||e.op==="-"))return [...sumTerms(e.left,sign),...sumTerms(e.right,e.op==="-"?-sign:sign)];
+ return [{expr:e,sign}];
+}
+function productFactors(e:Expr):Expr[]{
+ return e.kind==="binary"&&e.op==="*"?[...productFactors(e.left),...productFactors(e.right)]:[e];
+}
+function normalizedSum(e:Expr):Expr{
+ const p=polynomial(e);if(p)return polyExpression(p);
+ const terms=sumTerms(e);if(terms.length<2||terms.length>polyLimit)return e;
+ const lists=terms.map(t=>productFactors(t.expr));
+ // Preserve a common exponential, root, composed power or trigonometric
+ // factor; polynomial terms are reduced in the remaining sum.
+ const keys=lists[0].filter(f=>!polynomial(f)).map(f=>labText(f));
+ const common:Expr[]=[];
+ for(const key of keys){
+  const indexes=lists.map(list=>list.findIndex(f=>labText(f)===key));
+  if(indexes.every(i=>i>=0)){
+   common.push(lists[0][indexes[0]]);lists.forEach((list,j)=>list.splice(indexes[j],1));
+  }
+ }
+ if(!common.length)return e;
+ const remainder=terms.reduce((acc,t,i)=>t.sign>0?add(acc,productOf(lists[i])):sub(acc,productOf(lists[i])),number(0));
+ const reduced=polynomial(remainder);
+ return normalizeProduct(productOf([reduced?polyExpression(reduced):remainder,...common]));
+}
+export function simplifyLab(e:Expr):Expr{
+ if(e.kind==="number"||e.kind==="x"||e.kind==="constant")return e;
+ if(e.kind==="negative")return normalizeProduct(negative(simplifyLab(e.arg)));
+ if(e.kind==="call")return fn(e.name,simplifyLab(e.arg));
+ const a=simplifyLab(e.left),b=simplifyLab(e.right);
+ if(e.op==="^"){
+  if(a.kind==="call"&&a.name==="sqrt"&&isNum(b,2))return a.arg;
+  const power=pow(a,b);return b.kind==="number"&&b.value<0?normalizeProduct(power):power;
+ }
+ if(e.op==="*"||e.op==="/")return normalizeProduct(binary(e.op,a,b));
+ return normalizedSum(binary(e.op,a,b));
+}
+
 export type RuleId="reference"|"sum"|"difference"|"coefficient"|"product"|"quotient"|"power"|"composition";
 export const RULES:{id:RuleId;label:string}[]=[
  {id:"reference",label:"Fonction de référence"},{id:"sum",label:"Somme"},{id:"difference",label:"Différence"},
@@ -235,5 +370,9 @@ export function prepareLab(input:string) {
  if(labText(derivative).length>3500)throw Error("Cette expression est trop complexe pour le Laboratoire.");
  const count=LAB_SAMPLES.filter(p=>Number.isFinite(evaluateLab(expression,p))&&Number.isFinite(evaluateLab(derivative,p))).length;
  if(count<5)throw Error("Le domaine de dérivabilité est trop restreint pour effectuer une vérification numérique fiable.");
- return {expression,derivative,guide:guideLab(expression)};
+ const reduced=simplifyLab(derivative);
+ // A conservative fallback also catches formatting ambiguities and numerical
+ // instability in unusually large expressions.
+ const simplifiedDerivative=verifyLab(expression,derivative,labText(reduced))==="correct"?reduced:derivative;
+ return {expression,derivative,simplifiedDerivative,guide:guideLab(expression)};
 }

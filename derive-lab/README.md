@@ -89,3 +89,10 @@ Après une première ouverture complète avec Internet, l’application peut fon
 ## Studio 2
 
 Les ateliers utilisent une navigation à icônes et deux commandes repliables : **Compétences** (tiroir sur les petits écrans) et **Clavier**. Le calcul et les champs saisis restent en place lors du repli. Plein écran lorsque le navigateur le permet. Les règles mathématiques et la progression ne changent pas.
+
+### Studio 2.1 — Laboratoire
+
+La correction réduit les polynômes à coefficients entiers, les coefficients, les fractions numériques et certains facteurs communs (notamment exponentiels). Elle conserve les dénominateurs factorisés, les puissances composées et l’expression de départ pour les vérifications. Le séparateur vertical se déplace au doigt, à la souris ou avec les flèches du clavier ; un double-clic le réinitialise. La largeur est mémorisée localement.
+
+### Entraînement autonome
+Choisir Première, Terminale ou les deux, les compétences, puis une série de 5, 10 ou 20 exercices. La règle n'est pas donnée au départ ; indices et correction sont disponibles à la demande. Le bilan distingue réussite immédiate, réussite après aide/essai et correction consultée, et permet de retravailler les compétences difficiles. Sans chrono ni XP, la série reste active tant que la page reste ouverte.
